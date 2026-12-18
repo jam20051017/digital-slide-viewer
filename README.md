@@ -4,6 +4,8 @@
 [![Electron](https://img.shields.io/badge/Electron-20-47848f.svg?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-zero%20deps-f7df1e.svg)]()
 
+> **EN:** An Electron slide viewer with ROI annotation, measurement, IHC-PA quantification, analysis records, Excel export and snapshots.
+
 基于 Electron 的数字切片 / 显微图片阅片与定量工具，对标塞维尔 Saiviewer / AIpathwell 的「分析框 + 标注 + IHC 定量 + 快照」能力。
 
 业务代码为纯 HTML / CSS / JS（无框架、无外部依赖），运行在 Electron 20.0.3 外壳中。

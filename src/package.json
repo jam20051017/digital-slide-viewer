@@ -1,8 +1,8 @@
 {
   "name": "digital-slide-viewer",
   "productName": "数字阅片软件",
-  "version": "1.1.0",
-  "description": "数字阅片软件（增强版）：切片浏览 / 标注测量 / ROI 定量分析",
+  "version": "2.0.0",
+  "description": "数字阅片软件（塞维尔引擎增强版）：原版外壳 + 塞维尔 Saiviewer 真实后端 aipathwell_cal（PA/PN/CPN/NPN 区域计算、方框框/多边形/抠除）",
   "main": "main.js",
   "author": "Digital Slide Viewer Team",
   "license": "UNLICENSED"
