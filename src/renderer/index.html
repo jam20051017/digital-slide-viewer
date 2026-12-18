@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:;">
+<title>数字阅片软件</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ 顶栏 ============================ -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-logo">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(30 12 12)"/></svg>
+      </span>
+      <span class="brand-name">数字阅片软件</span>
+      <span class="brand-ver">增强版 1.1</span>
+    </div>
+
+    <div class="tb-group">
+      <button id="btnOpenImages" class="tb-btn primary" title="打开一张或多张图片 (Ctrl+O)">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 11h18"/></svg>
+        <span>打开图片</span>
+      </button>
+      <button id="btnOpenFolder" class="tb-btn" title="打开文件夹（自动列出其中所有图片）">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+        <span>打开文件夹</span>
+      </button>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <div class="tb-group" id="zoomGroup">
+      <button id="btnZoomOut" class="tb-btn icon" title="缩小 (-)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M20 20l-4.2-4.2"/></svg>
+      </button>
+      <div class="zoom-box">
+        <input id="zoomInput" type="text" value="100" spellcheck="false" title="缩放比例（%），回车确认">
+        <span>%</span>
+      </div>
+      <button id="btnZoomIn" class="tb-btn icon" title="放大 (+)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M20 20l-4.2-4.2"/></svg>
+      </button>
+      <button id="btnFit" class="tb-btn" title="适应窗口 (0)">适应</button>
+      <button id="btnOne" class="tb-btn" title="1:1 原始像素 (1)">1:1</button>
+      <select id="zoomPreset" class="tb-select" title="固定倍数">
+        <option value="">倍数…</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="10">10×</option>
+        <option value="20">20×</option>
+        <option value="40">40×</option>
+      </select>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <div class="tb-group" id="rotateGroup">
+      <button id="btnRotateReset" class="tb-btn icon" title="旋转复位 (0°)">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+      </button>
+      <input id="rotateSlider" type="range" min="0" max="360" value="0" step="1" title="旋转 0°–360°">
+      <span id="rotateVal" class="mono">0°</span>
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <div class="tb-group">
+      <button id="btnPrev" class="tb-btn icon" title="上一张 (←)">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span id="imgIdx" class="mono idx-label">– / –</span>
+      <button id="btnNext" class="tb-btn icon" title="下一张 (→)">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <div class="tb-group">
+      <button id="btnSnapshot" class="tb-btn accent" title="快照：把当前视野（含标注/标尺）导出为图片">
+        <svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.6"/></svg>
+        <span>快照</span>
+      </button>
+      <button id="btnHelp" class="tb-btn icon" title="快捷键与帮助 (?)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.9"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ 主体 ============================ -->
+  <div id="main">
+
+    <!-- 左侧栏 -->
+    <aside id="leftbar">
+      <div class="side-tabs">
+        <button class="side-tab active" data-tab="files">文件</button>
+        <button class="side-tab" data-tab="rois">标注 <span id="roiBadge" class="badge">0</span></button>
+        <button class="side-tab" data-tab="history">分析记录 <span id="histBadge" class="badge">0</span></button>
+      </div>
+
+      <div class="side-pane active" id="paneFiles">
+        <div class="pane-tools">
+          <span id="filesDir" class="ellipsis dim" title="">未打开文件夹</span>
+        </div>
+        <div id="fileList" class="file-list"></div>
+      </div>
+
+      <div class="side-pane" id="paneRois">
+        <div class="pane-tools">
+          <button id="btnExportRois" class="mini-btn" title="把全部标注导出为 Excel 表格">导出 Excel</button>
+          <button id="btnClearRois" class="mini-btn danger" title="删除当前图片上的全部标注">清空</button>
+        </div>
+        <div id="roiList" class="roi-list"></div>
+        <div class="pane-tip">提示：双击标注可放大到视野；Ctrl+C / Ctrl+V 复制粘贴；Delete 删除；Ctrl+Z 撤销。</div>
+      </div>
+
+      <div class="side-pane" id="paneHistory">
+        <div class="pane-tools">
+          <button id="btnExportHist" class="mini-btn" title="把全部历史分析结果导出为 Excel 报告">导出报告</button>
+          <button id="btnClearHist" class="mini-btn danger" title="清空分析记录">清空</button>
+        </div>
+        <div id="histList" class="roi-list"></div>
+        <div class="pane-tip">每次点击“保存结果”后，分析结果会记录在这里；点击记录可定位到对应区域。</div>
+      </div>
+    </aside>
+
+    <!-- 中央舞台 -->
+    <section id="center">
+      <div id="stageWrap">
+        <canvas id="baseCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+
+        <div id="toolPalette" class="tool-palette"></div>
+
+        <div id="navBox" class="nav-box hidden">
+          <canvas id="navCanvas" width="200" height="150"></canvas>
+          <div id="navLabel" class="nav-label">导航</div>
+        </div>
+
+        <div id="emptyHint" class="empty-hint">
+          <div class="eh-icon">
+            <svg viewBox="0 0 24 24" width="46" height="46"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><circle cx="9" cy="9.5" r="1.8"/><path d="M4.5 17l4.8-5 3.6 3.6 2.4-2.4 4.2 4.2"/></svg>
+          </div>
+          <div class="eh-title">打开图片或文件夹开始阅片</div>
+          <div class="eh-sub">支持 JPG / PNG / WebP / BMP / GIF / TIFF　·　滚轮缩放，按住鼠标拖动平移，空格+拖动亦可平移</div>
+          <div class="eh-btns">
+            <button id="btnOpenImages2" class="tb-btn primary">打开图片</button>
+            <button id="btnOpenFolder2" class="tb-btn">打开文件夹</button>
+          </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </div>
+
+      <div id="statusbar">
+        <span id="stFile" class="st-item ellipsis" title="">未打开图片</span>
+        <span class="st-sep"></span>
+        <span id="stDim" class="st-item mono">–</span>
+        <span class="st-sep"></span>
+        <span id="stZoom" class="st-item mono">–</span>
+        <span class="st-sep"></span>
+        <span id="stPos" class="st-item mono">x: – , y: –</span>
+        <span class="st-sep"></span>
+        <span id="stCal" class="st-item mono">–</span>
+        <span class="st-flex"></span>
+        <span id="stHint" class="st-item st-hint"></span>
+      </div>
+    </section>
+
+    <!-- 右侧栏 -->
+    <aside id="rightbar">
+
+      <!-- 工具设置 -->
+      <section class="panel" id="panelTool">
+        <div class="panel-head"><span>工具设置</span><span id="toolName" class="panel-tag">选择</span></div>
+        <div class="panel-body" id="toolOptions"></div>
+      </section>
+
+      <!-- 选中对象 -->
+      <section class="panel" id="panelProp">
+        <div class="panel-head"><span>选中对象</span><span id="propState" class="panel-tag">未选中</span></div>
+        <div class="panel-body">
+          <div id="propEmpty" class="prop-empty">在图像上点击一个标注 / 分析框，或先用左侧工具画一个。</div>
+          <div id="propBody" class="hidden">
+            <div class="field">
+              <label>名称</label>
+              <input id="propName" type="text" spellcheck="false" placeholder="区域名称">
+            </div>
+            <div class="field">
+              <label>颜色</label>
+              <div id="propColors" class="swatches"></div>
+            </div>
+            <div class="field inline">
+              <label class="chk"><input id="chkArea" type="checkbox" checked><span>显示面积</span></label>
+              <label class="chk"><input id="chkPerim" type="checkbox" checked><span>显示周长</span></label>
+              <label class="chk"><input id="chkVisible" type="checkbox" checked><span>显示</span></label>
+            </div>
+            <div class="kv-table" id="propInfo"></div>
+            <div class="btn-row">
+              <button id="btnZoomRoi" class="mini-btn" title="把该标注放大到当前视野">放大到视野</button>
+              <button id="btnDupRoi" class="mini-btn" title="复制一份 (Ctrl+C / Ctrl+V)">复制</button>
+              <button id="btnExportRoiImg" class="mini-btn" title="把该标注区域导出为图片">导出图像</button>
+              <button id="btnDelHole" class="mini-btn hidden" title="删除该标注上的全部抠除区">清除抠除区</button>
+              <button id="btnDelRoi" class="mini-btn danger" title="删除 (Delete)">删除</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IHC 分析 -->
+      <section class="panel" id="panelAnalysis">
+        <div class="panel-head"><span>IHC 定量分析</span><span class="panel-tag">阳性面积 PA</span></div>
+        <div class="panel-body">
+          <div class="field-grid">
+            <div class="field">
+              <label title="亮度高于该值的像素视为空白（非组织）">空白阈值</label>
+              <input id="anBlank" type="number" min="120" max="254" step="1" value="238">
+            </div>
+            <div class="field">
+              <label title="光密度 OD 低于该值为弱阳性">弱 / 中 分界</label>
+              <input id="anT1" type="number" min="0.05" max="1.5" step="0.01" value="0.22">
+            </div>
+            <div class="field">
+              <label title="光密度 OD 高于该值为强阳性">中 / 强 分界</label>
+              <input id="anT2" type="number" min="0.1" max="2" step="0.01" value="0.45">
+            </div>
+            <div class="field">
+              <label title="1 个像素对应的实际长度">标定 µm/px</label>
+              <input id="anMpp" type="number" min="0.01" max="50" step="0.01" value="0.5">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btnAnalyze" class="mini-btn primary">分析选中区域</button>
+            <button id="btnSaveResult" class="mini-btn" disabled>保存结果</button>
+          </div>
+          <div class="field inline wrap">
+            <label class="chk"><input id="chkShowMask" type="checkbox" checked><span>显示分析图</span></label>
+            <label class="chk-inline">透明度 <input id="maskOpacity" type="range" min="0" max="100" value="62"></label>
+          </div>
+          <div id="resultBox" class="result-box">
+            <div class="prop-empty">选中一个分析框（矩形 / 多边形均可，可带抠除区），点击“分析选中区域”。<br>分析在本地完成：按 HSI 色度区分阳性（棕黄）与阴性（蓝紫核），按光密度分弱 / 中 / 强三档。</div>
+          </div>
+          <div class="legend" id="maskLegend">
+            <span><i style="background:#6ec6ff"></i>空白</span>
+            <span><i style="background:#2f6bff"></i>阴性核</span>
+            <span><i style="background:#35c759"></i>非核阴性</span>
+            <span><i style="background:#ffd60a"></i>弱阳</span>
+            <span><i style="background:#ff9500"></i>中阳</span>
+            <span><i style="background:#ff2d2d"></i>强阳</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 显示设置 -->
+      <section class="panel" id="panelDisplay">
+        <div class="panel-head"><span>显示设置</span></div>
+        <div class="panel-body">
+          <div class="field-grid">
+            <div class="field">
+              <label>单位</label>
+              <select id="unitSel"><option value="um">µm</option><option value="mm">mm</option></select>
+            </div>
+            <div class="field">
+              <label>标尺</label>
+              <select id="scalePos">
+                <option value="br">右下</option><option value="bl">左下</option><option value="tr">右上</option><option value="tl">左上</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>标尺颜色</label>
+              <select id="scaleColor"><option value="auto">自动</option><option value="#000000">黑</option><option value="#ffffff">白</option><option value="#ff2d2d">红</option><option value="#1e6fff">蓝</option></select>
+            </div>
+            <div class="field">
+              <label>标尺大小</label>
+              <select id="scaleSize"><option value="s">小</option><option value="m" selected>中</option><option value="l">大</option></select>
+            </div>
+          </div>
+          <div class="field inline wrap">
+            <label class="chk"><input id="chkScaleBar" type="checkbox" checked><span>显示标尺</span></label>
+            <label class="chk"><input id="chkRois" type="checkbox" checked><span>显示标注层</span></label>
+            <label class="chk"><input id="chkLabels" type="checkbox" checked><span>显示标签</span></label>
+            <label class="chk"><input id="chkNav" type="checkbox" checked><span>导航器</span></label>
+          </div>
+          <div class="slider-row"><span>亮度</span><input id="briSlider" type="range" min="40" max="160" value="100"><span id="briVal" class="mono">100%</span></div>
+          <div class="slider-row"><span>对比度</span><input id="conSlider" type="range" min="40" max="160" value="100"><span id="conVal" class="mono">100%</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- ============================ 快照弹窗 ============================ -->
+<div id="snapModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><span>导出快照</span><button id="btnSnapClose" class="modal-x">×</button></div>
+    <div class="modal-body">
+      <div class="snap-grid">
+        <div class="snap-col">
+          <div class="snap-title">叠加内容</div>
+          <label class="chk"><input id="snapAnnot" type="checkbox" checked><span>显示标注 / 分析框</span></label>
+          <label class="chk"><input id="snapMask" type="checkbox" checked><span>显示分析图（阳性覆盖层）</span></label>
+          <label class="chk"><input id="snapScale" type="checkbox" checked><span>显示标尺</span></label>
+          <div class="field"><label>标尺位置</label>
+            <select id="snapScalePos"><option value="br">右下</option><option value="bl">左下</option><option value="tr">右上</option><option value="tl">左上</option></select>
+          </div>
+          <label class="chk"><input id="snapLabel" type="checkbox" checked><span>显示标签（文件名 / 时间）</span></label>
+          <div class="field"><label>标签位置</label>
+            <select id="snapLabelPos"><option value="tl">左上</option><option value="tr">右上</option><option value="bl">左下</option><option value="br">右下</option></select>
+          </div>
+        </div>
+        <div class="snap-col">
+          <div class="snap-title">输出参数</div>
+          <div class="field"><label>分辨率</label>
+            <select id="snapRes">
+              <option value="1">当前屏幕分辨率（1×）</option>
+              <option value="2" selected>高清（2×）</option>
+              <option value="4">超清（4×）</option>
+              <option value="custom">自定义宽度…</option>
+            </select>
+          </div>
+          <div class="field hidden" id="snapCustomWrap"><label>输出宽度（px）</label><input id="snapCustomW" type="number" min="200" max="20000" value="2400"></div>
+          <div class="field"><label>格式</label>
+            <select id="snapFmt"><option value="png">PNG（无损）</option><option value="jpg">JPG（质量 92%）</option><option value="tiff">TIFF（无损 RGB）</option></select>
+          </div>
+          <div class="snap-info" id="snapInfo">输出尺寸：–</div>
+          <div class="snap-info">快照只包含当前视野范围；要导出某个标注区域的完整高清图，请用“选中对象 → 导出图像”。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnSnapCancel" class="mini-btn">取消</button>
+      <button id="btnSnapSave" class="mini-btn primary">保存快照…</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 帮助弹窗 ============================ -->
+<div id="helpModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><span>快捷键与使用说明</span><button id="btnHelpClose" class="modal-x">×</button></div>
+    <div class="modal-body">
+      <div class="help-grid">
+        <div>
+          <div class="snap-title">浏览</div>
+          <table class="help-tab">
+            <tr><td>滚轮</td><td>以光标为中心缩放</td></tr>
+            <tr><td>拖动空白处 / 空格+拖动 / 中键拖动</td><td>平移图像</td></tr>
+            <tr><td>← / →</td><td>上一张 / 下一张</td></tr>
+            <tr><td>0 / 1</td><td>适应窗口 / 1:1</td></tr>
+            <tr><td>+ / -</td><td>放大 / 缩小</td></tr>
+          </table>
+          <div class="snap-title" style="margin-top:14px">工具快捷键</div>
+          <table class="help-tab">
+            <tr><td>V</td><td>选择 / 移动</td></tr>
+            <tr><td>R / F</td><td>矩形 / 固定矩形</td></tr>
+            <tr><td>E / C</td><td>椭圆 / 固定圆</td></tr>
+            <tr><td>P / G</td><td>多边形 / 自由绘制</td></tr>
+            <tr><td>L / A</td><td>直线 / 箭头</td></tr>
+            <tr><td>H</td><td>抠除区（先选中一个分析框）</td></tr>
+            <tr><td>M</td><td>测距（临时）</td></tr>
+            <tr><td>空格 / 抓手</td><td>平移图像</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="snap-title">标注与分析</div>
+          <table class="help-tab">
+            <tr><td>拖动 / 单击</td><td>绘制矩形、椭圆、直线；固定图形单击落点生成</td></tr>
+            <tr><td>多边形</td><td>单击加点，双击 / 回车闭合，Backspace 退点，Esc 取消</td></tr>
+            <tr><td>双击标注</td><td>等比放大到当前视野（再双击还原）</td></tr>
+            <tr><td>拖动手柄</td><td>角点等比/自由缩放、边中点改宽高、顶部圆点旋转</td></tr>
+            <tr><td>多边形顶点</td><td>拖动移动；拖动边中点插入顶点；Alt+单击删除顶点</td></tr>
+            <tr><td>Ctrl+C / Ctrl+V</td><td>复制 / 粘贴标注</td></tr>
+            <tr><td>Ctrl+Z / Ctrl+Y</td><td>撤销 / 重做</td></tr>
+            <tr><td>Delete</td><td>删除选中的标注</td></tr>
+            <tr><td>Esc</td><td>取消当前绘制 / 取消选中</td></tr>
+          </table>
+          <div class="snap-title" style="margin-top:14px">IHC 分析流程</div>
+          <div class="help-text">选中分析框 → 右侧“IHC 定量分析”调整空白阈值与弱/中/强分界 → 点击“分析选中区域” → 查看结果与“分析图”叠加 → “保存结果”进入分析记录 → 在“分析记录”中导出 Excel 报告。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button id="btnHelpOk" class="mini-btn primary">知道了</button></div>
+  </div>
+</div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/utif.js"></script>
+<script src="js/util.js"></script>
+<script src="js/geom.js"></script>
+<script src="js/roi.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "digital-slide-viewer",
+  "productName": "数字阅片软件",
+  "version": "1.1.0",
+  "description": "数字阅片软件（增强版）：切片浏览 / 标注测量 / ROI 定量分析",
+  "main": "main.js",
+  "author": "Digital Slide Viewer Team",
+  "license": "UNLICENSED"
+}
