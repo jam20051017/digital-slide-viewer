@@ -1,10 +1,24 @@
 # 数字阅片软件（增强版）
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![Electron](https://img.shields.io/badge/Electron-20-47848f.svg?logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-zero%20deps-f7df1e.svg)]()
+
 基于 Electron 的数字切片 / 显微图片阅片与定量工具，对标塞维尔 Saiviewer / AIpathwell 的「分析框 + 标注 + IHC 定量 + 快照」能力。
 
 业务代码为纯 HTML / CSS / JS（无框架、无外部依赖），运行在 Electron 20.0.3 外壳中。
 
 > 版本：v1.1.0
+
+## 界面预览
+
+![IHC 定量分析界面](docs/screenshot-analysis.png)
+
+*多边形 ROI 勾画（支持抠除区）+ 右侧 IHC-PA 定量面板：面积、阳性比、平均 OD、IOD 实时计算。*
+
+![标注与交互](docs/screenshot-annotate.png)
+
+*矩形 / 多边形 ROI（含抠除区）、测距与右侧属性面板。*
 
 ## 功能
 
@@ -62,3 +76,12 @@ set APP_SELFTEST_STEPS=load,rois,poly,analyze,exports,snapshot
 ## 已知限制
 
 - 未实现 IF 荧光通道 / 共定位，SA 空间分析，细胞分割（PN / NPN / CPN），SVS / MRXS 格式，安装包制作。
+
+
+---
+
+## ⭐ 支持这个项目
+
+如果它帮你省下了时间，欢迎点个 **Star**，也欢迎提 Issue 或 PR —— 这能让更多需要它的人看到。
+
+- License: [MIT](./LICENSE)
